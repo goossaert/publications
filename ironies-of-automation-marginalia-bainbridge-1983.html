@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="en" data-design="marginalia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; worker-src blob:; font-src blob: data:; connect-src 'none';">
+  <title>Ironies of Automation · Marginalia</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f4ed;
+  --paper: #fffcf5;
+  --ink: #29231d;
+  --muted: #60574e;
+  --line: #ded5c7;
+  --accent: #894322;
+  --soft: #efe7da;
+  --chrome: #f7f4ed;
+  --nav-active: #efe7da;
+  --serif: Charter, "Bitstream Charter", Georgia, serif;
+  --sans: system-ui, -apple-system, sans-serif;
+  --reading: 70ch;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #211e1a;
+  --paper: #29241f;
+  --ink: #f0e9dd;
+  --muted: #c4b8a9;
+  --line: #494037;
+  --accent: #f1b08a;
+  --soft: #362d24;
+  --chrome: #211e1a;
+  --nav-active: #3a2f26;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 5.5rem; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.16rem/1.72 var(--serif); }
+a { color: var(--accent); text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: .14em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+[hidden] { display: none !important; }
+.skip { position: fixed; top: .7rem; left: .7rem; z-index: 20; padding: .5rem .85rem; background: var(--paper); }
+.skip:not(:focus) { clip-path: inset(50%); }
+.toolbar { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: var(--chrome); }
+.toolbar-inner { min-height: 3.75rem; width: min(100% - 2rem, 76rem); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.wordmark { color: var(--ink); font: 600 1rem/1.25 var(--serif); text-decoration: none; }
+.toolbar-actions { display: flex; align-items: center; gap: .25rem; }
+.toolbar-actions a, .toolbar button { white-space: nowrap; color: var(--ink); text-decoration: none; }
+.toolbar button, .toolbar-actions a, .action {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center;
+  padding: .55rem .72rem; border: 1px solid transparent; border-radius: .28rem;
+  font: 650 .82rem/1.2 var(--sans); background: transparent; cursor: pointer;
+}
+.toolbar button { border-color: var(--line); }
+.toolbar button:hover, .toolbar-actions a:hover { background: var(--soft); }
+.reading-progress { width: 100%; height: 2px; position: absolute; bottom: -1px; overflow: hidden; pointer-events: none; }
+.reading-progress span { height: 100%; width: 100%; display: block; background: var(--accent); transform: scaleX(var(--progress, 0)); transform-origin: left; }
+.hero { border-bottom: 1px solid var(--line); }
+.hero-inner { max-width: 76rem; margin-inline: auto; padding: clamp(2.4rem, 7vw, 6rem) clamp(1.1rem, 5vw, 4.3rem) clamp(2.15rem, 4.5vw, 4.1rem); }
+.journal-line { margin: 0 0 .72rem; font: 650 .74rem/1.5 var(--sans); color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+h1, h2, h3, h4 { line-height: 1.14; text-wrap: pretty; }
+h1 { margin: 0; font-size: clamp(2.6rem, 7.1vw, 6.4rem); letter-spacing: -.052em; }
+.byline { margin: .85rem 0 0; }
+.article-title sup, .byline sup { font: 600 .58em/1 var(--sans); vertical-align: super; margin-left: .12em; }
+.source-link { color: var(--muted); }
+.stage { display: grid; width: min(100% - 2.2rem, 73rem); gap: clamp(2rem, 5.4vw, 5.25rem); margin: clamp(1.6rem, 4vw, 3.8rem) auto 0; align-items: start; }
+.stage > * { min-width: 0; }
+.reading { width: 100%; max-width: var(--reading); min-width: 0; }
+.reading p { margin: 0 0 1.1em; }
+.reading section { margin-block: 0 2.15rem; }
+.reading h2 { font-size: clamp(1.67rem, 3.6vw, 2.45rem); letter-spacing: -.032em; margin: 2.65rem 0 1rem; }
+.reading h3 { font-size: 1.36rem; margin: 1.85rem 0 .58rem; }
+.reading h4 { font-size: 1.16rem; margin: 1.55rem 0 .48rem; }
+.reading h2:target, .reading h3:target, .reading h4:target { color: var(--accent); }
+.reading :is(h2,h3,h4) { position: relative; }
+.permalink { display: inline-block; font: 600 .66em/1 var(--sans); margin-left: .48em; opacity: 0; text-decoration: none; }
+:is(h2,h3,h4):hover .permalink, .permalink:focus-visible, :target > .permalink { opacity: 1; }
+.outline { color: var(--muted); }
+.outline summary { color: var(--ink); cursor: pointer; font: 700 .88rem/1.3 var(--sans); padding: .8rem 0; }
+.outline nav { font: 500 .85rem/1.38 var(--sans); }
+.outline ul { margin: 0; padding: 0; list-style: none; }
+.outline ul ul { padding-left: .75rem; }
+.outline a { color: var(--muted); text-decoration: none; display: block; padding: .36rem .45rem; border-radius: .22rem; }
+.outline a:hover { background: var(--soft); color: var(--ink); }
+.outline a[aria-current="location"] { color: var(--accent); background: var(--nav-active); font-weight: 700; }
+.preview-panel { margin-bottom: 1.7rem; padding: 1rem 1.18rem; border: 1px solid var(--line); background: var(--paper); border-radius: .5rem; }
+.preview-panel h2 { margin: 0 0 .28rem; font: 700 1rem/1.35 var(--sans); letter-spacing: 0; }
+.preview-panel p { margin: 0 0 .74rem; color: var(--muted); font: .9rem/1.55 var(--sans); }
+.preview-panel .actions { display: flex; gap: .35rem .75rem; flex-wrap: wrap; align-items: center; }
+.action { background: var(--accent); color: var(--paper); text-decoration: none; border-color: var(--accent); }
+.action:hover { opacity: .85; }
+.text-link { font: 650 .84rem/1.4 var(--sans); padding: .55rem 0; }
+.preview-panel .status { margin: .65rem 0 0; }
+.status:empty { display: none; }
+.mode-chip { display: inline-flex; }
+.theme-icon { margin-right: .38em; font-size: 1.12em; }
+input.visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 3px; }
+.abstract { background: var(--soft); padding: clamp(1rem, 4vw, 1.65rem) clamp(1.05rem, 4vw, 1.7rem); border-radius: .28rem; }
+.abstract h2 { margin: 0 0 .48rem; font: 700 .76rem/1.3 var(--sans); letter-spacing: .10em; text-transform: uppercase; }
+.abstract p:last-child { margin-bottom: 0; }
+.keywords, .imprint { color: var(--muted); font-size: .92em; }
+.references-list { padding: 0; list-style: none; }
+.references-list li { padding-left: 1.15em; text-indent: -1.15em; margin: 0 0 .68em; overflow-wrap: anywhere; }
+.page-marker { color: var(--muted); font: 550 .63em/1 var(--sans); white-space: nowrap; vertical-align: super; margin-inline: .2em; }
+.notes-list { list-style: none; margin: 0; padding: 0; }
+.notes-list li { margin-bottom: .65rem; }
+.notes-list li::first-letter { color: var(--accent); }
+.download-panel { margin: 0 0 1.25rem; }
+.download-panel button { margin: 0 .65rem .4rem 0; }
+.site-footer { width: min(100% - 2.2rem, 73rem); margin: 1rem auto 0; padding: 1rem 0 2rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .55rem 1.1rem; font: .82rem/1.5 var(--sans); }
+.site-footer a { color: var(--muted); }
+.site-footer .to-top { margin-left: auto; }
+@media (max-width: 49.99rem) {
+  .stage { display: block; }
+  .outline { margin-bottom: 1.4rem; border-block: 1px solid var(--line); }
+  .outline nav { padding-bottom: .65rem; }
+  .outline a { min-height: 2.15rem; }
+  .reading { margin-inline: auto; }
+}
+@media (max-width: 26rem) {
+  body { font-size: 1.075rem; }
+  .toolbar-actions a, .toolbar button { padding-inline: .4rem; font-size: .75rem; }
+  .toolbar-inner { width: calc(100% - 1.4rem); }
+  .wordmark { font-size: .87rem; }
+  h1 { font-size: clamp(2.2rem, 12vw, 3.05rem); }
+}
+@media print {
+  :root, :root[data-theme="dark"] { color-scheme: light; --bg: white; --paper: white; --ink: black; --muted: #333; --accent: black; --soft: #f3f3f3; --line: #ccc; }
+  .toolbar, .outline, .skip, .preview-panel, .download-panel, .permalink, .to-top { display: none !important; }
+  body { font-size: 11pt; }
+  .hero-inner, .stage, .site-footer { display: block; width: auto; max-width: none; padding: 0; margin: 0 0 1rem; }
+  .reading { max-width: none; }
+  h1 { font-size: 32pt; }
+  h2, h3, h4 { break-after: avoid-page; }
+}
+
+/* Marginalia */
+[data-design="marginalia"] .hero { background: var(--paper); }
+[data-design="marginalia"] .hero-inner { padding-left: clamp(1.1rem, 4vw, 3rem); }
+[data-design="marginalia"] .journal-line { padding-left: .7rem; border-left: 2px solid var(--accent); }
+[data-design="marginalia"] .abstract { border-left: 2px solid var(--accent); }
+@media (min-width: 50rem) {
+  [data-design="marginalia"] .stage { grid-template-columns: minmax(12rem, 15.4rem) minmax(0, 1fr); }
+  [data-design="marginalia"] .outline { border-right: 1px solid var(--line); padding-right: 1rem; position: sticky; top: 4.9rem; max-height: calc(100dvh - 5.8rem); overflow: auto; }
+  [data-design="marginalia"] .hero-inner { display: grid; grid-template-columns: minmax(12rem, 15.4rem) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 4.5rem); align-items: end; }
+  [data-design="marginalia"] .hero-inner > :not(.journal-line) { grid-column: 2; }
+  [data-design="marginalia"] .journal-line { grid-row: 1 / span 2; align-self: end; }
+}
+/* Journal */
+:root[data-design="journal"] {
+  --bg: #f1f5f8; --paper: #fff; --ink: #132d3d; --muted: #49606e; --line: #ccd9e2;
+  --accent: #096278; --soft: #e0edf3; --chrome: #f1f5f8; --nav-active: #dcebf1;
+  --masthead: #123143; --masthead-ink: #f3f8fa; --masthead-meta: #b8d5e0;
+}
+:root[data-design="journal"][data-theme="dark"] {
+  --bg: #101e28; --paper: #172936; --ink: #e7f2f7; --muted: #b0c5d0; --line: #365264;
+  --accent: #89d9e9; --soft: #20394a; --chrome: #101e28; --nav-active: #20394a;
+  --masthead: #0c303e; --masthead-ink: #f1f8fb; --masthead-meta: #a7cfdb;
+}
+[data-design="journal"] .hero { color: var(--masthead-ink); background: var(--masthead); }
+[data-design="journal"] .hero-inner { max-width: 75.2rem; padding-inline: 1.1rem; }
+[data-design="journal"] .journal-line { color: var(--masthead-meta); }
+[data-design="journal"] .hero a { color: var(--masthead-meta); }
+[data-design="journal"] h1 { font-family: var(--sans); font-weight: 700; font-size: clamp(2.75rem, 7.5vw, 6rem); letter-spacing: -.07em; max-width: 16ch; }
+[data-design="journal"] .byline, [data-design="journal"] .wordmark, [data-design="journal"] .reading :is(h2,h3,h4) { font-family: var(--sans); }
+[data-design="journal"] .byline { font-size: .98rem; }
+[data-design="journal"] .stage { gap: clamp(1.6rem, 4vw, 3.75rem); }
+[data-design="journal"] .reading { background: var(--paper); padding: clamp(1rem, 4vw, 2.75rem); max-width: 52.75rem; border: 1px solid var(--line); border-radius: .38rem; }
+[data-design="journal"] .preview-panel { background: var(--bg); }
+[data-design="journal"] .abstract { border-bottom: 2px solid var(--accent); }
+@media (min-width: 50rem) {
+  [data-design="journal"] .stage { grid-template-columns: minmax(0, 1fr) minmax(12rem, 15.5rem); }
+  [data-design="journal"] .reading { grid-row: 1; grid-column: 1; }
+  [data-design="journal"] .outline { grid-row: 1; grid-column: 2; position: sticky; top: 4.9rem; max-height: calc(100dvh - 5.8rem); overflow: auto; border-block: 1px solid var(--line); }
+}
+@media (max-width: 26rem) { [data-design="journal"] h1 { font-size: clamp(2.22rem, 12vw, 3.02rem); } }
+/* Focus */
+:root[data-design="focus"] {
+  --bg: #fbfaf7; --paper: #fffefa; --ink: #282636; --muted: #5d5568; --line: #ded7e5;
+  --accent: #654789; --soft: #f0eaf6; --chrome: #fbfaf7; --nav-active: #efe8f6; --reading: 62ch;
+}
+:root[data-design="focus"][data-theme="dark"] {
+  --bg: #1c1922; --paper: #25202c; --ink: #f0eaf4; --muted: #c9bdd4; --line: #4a3e56;
+  --accent: #d4b8f3; --soft: #30273d; --chrome: #1c1922; --nav-active: #342844;
+}
+[data-design="focus"] body { line-height: 1.82; }
+[data-design="focus"] .toolbar-inner { max-width: 47rem; }
+[data-design="focus"] .hero-inner { text-align: center; }
+[data-design="focus"] .hero { border-bottom: 0; }
+[data-design="focus"] .journal-line { margin-bottom: 1rem; }
+[data-design="focus"] h1 { font-weight: 400; font-size: clamp(2.9rem, 7vw, 6.6rem); max-width: 17ch; margin-inline: auto; }
+[data-design="focus"] .stage { display: block; max-width: 41rem; margin-top: 0; }
+[data-design="focus"] .outline { border-block: 1px solid var(--line); margin-bottom: 2rem; }
+[data-design="focus"] .outline summary { min-height: 2.75rem; }
+[data-design="focus"] .outline nav { padding-bottom: .65rem; }
+[data-design="focus"] .reading { margin: 0 auto; }
+[data-design="focus"] .abstract { padding-inline: 0; background: transparent; border-bottom: 1px solid var(--line); border-radius: 0; }
+[data-design="focus"] .site-footer { max-width: 41rem; }
+@media (max-width: 26rem) { [data-design="focus"] h1 { font-size: clamp(2.5rem, 13vw, 3.15rem); } }
+@media print {
+  [data-design] .hero { color: #000; background: #fff; }
+  [data-design] .journal-line, [data-design] .hero a { color: #333; }
+  [data-design] .reading { background: #fff; padding: 0; border: 0; }
+}
+
+  </style>
+  <style>
+:root {
+  --comment-highlight: #f9e3a8;
+  --comment-highlight-active: #f5cd70;
+}
+:root[data-theme="dark"] {
+  --comment-highlight: #594526;
+  --comment-highlight-active: #76552a;
+}
+.comment-mark { background: transparent; color: inherit; border-radius: .13em; }
+[data-comments-visible] .comment-mark { background: var(--comment-highlight); cursor: pointer; }
+[data-comments-visible] .comment-mark.is-active { background: var(--comment-highlight-active); }
+#comments-toggle[aria-expanded="true"] { background: var(--soft); border-color: var(--accent); }
+.permalink:focus-within { opacity: 1; }
+.comments-panel, .comment-add {
+  font: .85rem/1.45 var(--sans);
+  color: var(--ink);
+}
+.comment-button {
+  min-height: 2rem;
+  padding: .3rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 650 .77rem/1.2 var(--sans);
+  cursor: pointer;
+}
+.comment-button:hover:not(:disabled) { background: var(--soft); }
+.comment-button:disabled { opacity: .55; cursor: default; }
+.comment-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.comment-primary:hover:not(:disabled) { background: var(--muted); }
+.comment-add {
+  position: fixed;
+  z-index: 8;
+  min-height: 2.45rem;
+  padding-inline: .8rem;
+  box-shadow: 0 3px 12px #0003;
+}
+.comments-panel {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 6;
+  max-height: 45vh;
+  max-height: 45dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 .85rem max(.7rem, env(safe-area-inset-bottom));
+  scroll-padding: 7rem 0 .7rem;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 18px #0002;
+}
+.comments-tools {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: .55rem 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.comments-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.comments-heading h2 { margin: 0; font: 700 1rem/1.2 var(--sans); }
+.comment-close { font-size: 1rem; line-height: 1; }
+.comment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.comments-empty, .comments-feedback { margin: .45rem 0 0; color: var(--muted); font-size: .77rem; }
+#comments-list { display: flow-root; }
+.comment-card {
+  margin-block-start: .65rem;
+  padding: .72rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--line);
+  border-radius: .35rem;
+  background: var(--paper);
+}
+.comment-card.is-active, .comment-card:focus-within { border-inline-start-color: var(--accent); }
+.comment-quote {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-align: start;
+  font: 650 .79rem/1.35 var(--sans);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.comment-quote:hover { text-decoration: underline; }
+.comment-body { margin: .55rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-dates { margin: 0 0 .55rem; font-size: .73rem; color: var(--muted); }
+.comment-dates time { display: inline-block; }
+.comment-editor { margin-block-start: .6rem; }
+.comment-editor label { display: block; margin-block-end: .25rem; font-weight: 650; }
+.comment-editor textarea {
+  display: block;
+  width: 100%;
+  min-height: 4.65rem;
+  margin-block-end: .5rem;
+  padding: .45rem;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+[data-comments-visible] .site-footer { margin-bottom: var(--comment-panel-space, 0); }
+@media (min-width: 58rem) {
+  [data-comments-visible][data-design] .stage {
+    display: grid;
+    width: min(100% - 2.2rem, 84rem);
+    max-width: none;
+    grid-template-columns: minmax(9.5rem, 13rem) minmax(0, 1fr) clamp(14.5rem, 20vw, 18rem);
+    column-gap: clamp(1.05rem, 2.2vw, 2.2rem);
+  }
+  [data-comments-visible][data-design] .outline { grid-area: 1 / 1; }
+  [data-comments-visible][data-design] .reading { grid-area: 1 / 2; }
+  .comments-panel {
+    grid-area: 1 / 3;
+    align-self: stretch;
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    overflow: visible;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .comments-tools { top: var(--comment-toolbar-bottom, 3.75rem); }
+  .comment-card {
+    margin-block-start: var(--comment-gap, .65rem);
+    scroll-margin-top: var(--comment-tools-height, 5rem);
+  }
+}
+@media (max-width: 26rem) {
+  .toolbar-inner { width: calc(100% - 1rem); gap: .35rem; }
+  .comment-editor textarea { font-size: 1rem; }
+}
+@media print {
+  .comments-panel, .comment-add { display: none !important; }
+  [data-comments-visible][data-design] .stage { display: block; width: auto; }
+  [data-comments-visible] .comment-mark { background: transparent !important; }
+  [data-comments-visible] .site-footer { margin-bottom: 1rem; }
+}
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#article">Skip to the article</a>
+  <header class="toolbar">
+    <div class="toolbar-inner">
+      <a class="wordmark" href="#top">Ironies of Automation</a>
+      <div class="toolbar-actions">
+        <a id="contents-link" href="#contents">Contents</a>
+        <button id="comments-toggle" type="button" aria-controls="comments-panel" aria-expanded="false" hidden>Comments</button>
+        <button id="theme" type="button" aria-label="Theme: system"><span aria-hidden="true" class="theme-icon">◐</span><span class="mode-chip">System</span></button>
+      </div>
+    </div>
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+  </header>
+  <div class="hero">
+    <div class="hero-inner">
+      <p class="journal-line">Automatica · Vol. 19, No. 6 · 1983</p>
+      <h1 class="article-title">Ironies of Automation<sup><a href="#note-1" id="note-call-1" aria-label="Note 1">*</a></sup></h1>
+      <p class="byline">Lisanne Bainbridge<sup><a href="#note-2" id="note-call-2" aria-label="Note 2">†</a></sup>
+        <span aria-hidden="true"> · </span><a class="source-link" href="https://ckrybus.com/static/papers/Bainbridge_1983_Automatica.pdf">pp. 775–779</a>
+      </p>
+    </div>
+  </div>
+  <div class="stage">
+    <details class="outline" id="contents" open>
+      <summary>Contents</summary>
+      <nav aria-label="Table of contents"><ul><li><a href="#abstract">Abstract</a></li><li><a href="#section-1">1. Introduction</a><ul><li><a href="#section-1-1">1.1. Tasks after automation.</a><ul><li><a href="#section-1-1-1">1.1.1. Manual control skills.</a></li><li><a href="#section-1-1-2">1.1.2. Cognitive skills.</a></li><li><a href="#section-1-1-3">1.1.3 Monitoring.</a></li></ul></li><li><a href="#section-1-2">1.2. Operator attitudes.</a></li></ul></li><li><a href="#section-2">2. Approaches to solutions</a><ul><li><a href="#section-2-1">2.1. Monitoring.</a></li><li><a href="#section-2-2">2.2. Working storage.</a></li><li><a href="#section-2-3">2.3. Long-term knowledge.</a></li></ul></li><li><a href="#section-3">3. Human–computer collaboration</a><ul><li><a href="#section-3-1">3.1. Instructions and advice.</a></li><li><a href="#section-3-2">3.2. Mitigating human error.</a></li><li><a href="#section-3-3">3.3. Software generated displays.</a></li><li><a href="#section-3-4">3.4. Relieving human work-load.</a></li></ul></li><li><a href="#section-4">4. Conclusion</a></li><li><a href="#references">References</a></li><li><a href="#notes">Notes</a></li></ul></nav>
+    </details>
+    <main class="reading" id="article" tabindex="-1">
+      <article id="paper-content" aria-label="Ironies of Automation">
+        <p class="keywords">Key Words—Control engineering computer applications; man-machine systems; on-line operation; process control; system failure and recovery.</p>
+        <section class="abstract" aria-labelledby="abstract"><h2 id="abstract" data-section="abstract" tabindex="-1">Abstract<a class="permalink" href="#abstract" aria-label="Link to Abstract">#</a></h2>
+          <p>This paper discusses the ways in which automation of industrial processes may expand rather than eliminate problems with the human operator. Some comments will be made on methods of alleviating these problems within the 'classic' approach of leaving the operator with responsibility for abnormal conditions, and on the potential for continued use of the human operator for on-line decision-making within human-computer collaboration.</p>
+        </section>
+        <p><em>Irony:</em> combination of circumstances, the result of which is the direct opposite of what might be expected.</p>
+        <p><em>Paradox:</em> seemingly absurd though perhaps really well-founded statement.</p>
+        <p><span class="page-marker" role="doc-pagebreak" aria-label="Original page 775" title="Original page 775" id="page-775">[775]</span> THE classic aim of automation is to replace human manual control, planning and problem solving by automatic devices and computers. However, as Bibby and colleagues (1975) point out: "even highly automated systems, such as electric power networks, need human beings for supervision, adjustment, maintenance, expansion and improvement. Therefore one can draw the paradoxical conclusion that automated systems still are man-machine systems, for which both technical and human factors are important." This paper suggests that the increased interest in human factors among engineers reflects the irony that the more advanced a control system is, so the more crucial may be the contribution of the human operator.</p>
+        <p>This paper is particularly concerned with control in process industries, although examples will be drawn from flight-deck automation. In process plants the different modes of operation may be automated to different extents, for example normal operation and shut-down may be atomatic while start-up and abnormal conditions are manual. The problems of the use of automatic or manual control are a function of the predictability of process behaviour, whatever the mode of operation. The first two sections of this paper discuss automatic on-line control where a human operator is expected to take-over in abnormal conditions, the last section introduces some aspects of human-computer collaboration in on-line control.</p>
+        <h2 id="section-1" data-section="1" tabindex="-1">1. Introduction<a class="permalink" href="#section-1" aria-label="Link to 1. Introduction">#</a></h2>
+        <p>The important ironies of the classic approach to automation lie in the expectations of the system designers, and in the nature of the tasks left for the human operators to carry out.</p>
+        <p>The designer's view of the human operator may be that the operator is unreliable and inefficient, so should be eliminated from the system. There are two ironies of this attitude. One is that designer errors can be a major source of operating problems. Unfortunately people who have collected data on this are reluctant to publish them, as the actual figures are difficult to interpret. (Some types of error may be reported more readily than others, and there may be disagreement about their origin.) The second irony is that the designer who tries to eliminate the operator still leaves the operator to do the tasks which the designer cannot think how to automate. It is this approach which causes the problems to be discussed here, as it means that the operator can be left with an arbitrary collection of tasks, and little thought may have been given to providing support for them.</p>
+        <h3 id="section-1-1" data-section="1.1" tabindex="-1">1.1. Tasks after automation.<a class="permalink" href="#section-1-1" aria-label="Link to 1.1. Tasks after automation.">#</a></h3>
+        <p>There are two general categories of task left for an operator in an automated system. He may be expected to monitor that the automatic system is operating correctly, and if it is not he may be expected to call a more experienced operator or to take-over himself. We will discuss the ironies of manual take-over first, as the points made also have implications for monitoring. To take over and stabilize the process requires manual control skills, to diagnose the fault as a basis for shut down or recovery requires cognitive skills.</p>
+        <h4 id="section-1-1-1" data-section="1.1.1" tabindex="-1">1.1.1. Manual control skills.<a class="permalink" href="#section-1-1-1" aria-label="Link to 1.1.1. Manual control skills.">#</a></h4>
+        <p>Several studies (Edwards and Lees, 1974) have shown the difference between inexperienced and experienced process operators making a step change. The experienced operator makes the minimum number of actions, and the process output moves smoothly and quickly to the new level, while with an inexperienced operator it oscillates round the target value. Unfortunately, physical skills deteriorate when they are not used, particularly the refinements of gain and timing. This means that a formerly experienced operator who has been monitoring an automated process may now be an inexperienced one. If he takes over he may set the process into oscillation. He may have to wait for feedback, rather than controlling by open-loop, and it will be difficult for him to interpret whether the feedback shows that there is something wrong with the system or more simply that he has misjudged his control action. He will need to make actions to counteract his ineffective control, which will add to his work load. When manual take-over is needed there is likely to be something wrong with the process, so that unusual actions will be needed to control it, and one can argue that the operator needs to be more rather than less skilled, and less rather than more loaded, than average.</p>
+        <h4 id="section-1-1-2" data-section="1.1.2" tabindex="-1">1.1.2. Cognitive skills.<a class="permalink" href="#section-1-1-2" aria-label="Link to 1.1.2. Cognitive skills.">#</a></h4>
+        <p><em>Long-term knowledge:</em> An operator who finds out how to control the plant for himself, without explicit training, uses a set of propositions about possible process behaviour, from which he generates strategies to try (e.g. Bainbridge, 1981). Similarly an operator will only be able to generate successful new strategies for unusual situations if he has an adequate knowledge of the process. There are two problems with this for 'machine-minding' operators. One is that efficient retrieval of knowledge from long-term memory depends on frequency of use (consider any subject which you passed an examination in at school and have not thought about since). The other is that this type of knowledge develops only through use and feedback about its effectiveness. People given this knowledge in theoretical classroom instruction without appropriate practical exercises will probably not understand much of it, as it will not be within a framework which <span class="page-marker" role="doc-pagebreak" aria-label="Original page 776" title="Original page 776" id="page-776">[776]</span> makes it meaningful, and they will not remember much of it as it will not be associated with retrieval strategies which are integrated with the rest of the task. There is some concern that the present generation of automated systems, which are monitored by former manual operators, are riding on their skills, which later generations of operators cannot be expected to have.</p>
+        <p><em>Working storage:</em> The other important aspect of cognitive skills in on-line decision making is that decisions are made within the context of the operator's knowledge of the current state of the process. This is a more complex form of running memory than the notion of a limited capacity short-term store used for items such as telephone numbers. The operator has in his head (Bainbridge, 1975) not raw data about the process state, but results of making predictions and decisions about the process which will be useful in future situations, including his future actions. This information takes time to build up. Manual operators may come into the control room quarter to half an hour before they are due to take over control, so they can get this feel for what the process is doing. The implication of this for manual take-over from automatically controlled plant is that the operator who has to do something quickly can only do so on the basis of minimum information, he will not be able to make decisions based on wide knowledge of the plant state until he has had time to check and think about it.</p>
+        <h4 id="section-1-1-3" data-section="1.1.3" tabindex="-1">1.1.3 Monitoring.<a class="permalink" href="#section-1-1-3" aria-label="Link to 1.1.3 Monitoring.">#</a></h4>
+        <p>It may seem that the operator who is expected solely to monitor that the automatics are acting correctly, and to call the supervisor if they are not, has a relatively simple task which does not raise the above complexities. One complexity which it does raise of course is that the supervisor too will not be able to take-over if he has not been reviewing his relevant knowledge, or practising a crucial manual skill. Another problem arises when one asks whether monitoring can be done by an unskilled operator.</p>
+        <p>We know from many 'vigilance' studies (Mackworth, 1950) that it is impossible for even a highly motivated human being to maintain effective visual attention towards a source of information on which very little happens, for more than about half an hour. This means that it is humanly impossible to carry out the basic function of monitoring for unlikely abnormalities, which therefore has to be done by an automatic alarm system connected to sound signals. (Manual operators will notice abnormal behaviour of variables which they look at as part of their control task, but may be equally poor at noticing changes on others.) This raises the question of who notices when the alarm system is not working properly. Again, the operator will not monitor the automatics effectively if they have been operating acceptably for a long period. A classic method of enforcing operator attention to a steady-state system is to require him to make a log. Unfortunately people can write down numbers without noticing what they are.</p>
+        <p>A more serious irony is that the automatic control system has been put in because it can do the job better than the operator, but yet the operator is being asked to monitor that it is working effectively. There are two types of problem with this. In complex modes of operation the monitor needs to know what the correct behaviour of the process should be, for example in batch processes where the variables have to follow a particular trajectory in time. Such knowledge requires either special training or special displays.</p>
+        <p>The second problem is that if the decisions can be fully specified then a computer can make them more quickly, taking into account more dimensions and using more accurately specified criteria than a human operator can. There is therefore no way in which the human operator can check in real-time that the computer is following its rules correctly. One can therefore only expect the operator to monitor the computer's decisions at some meta-level, to decide whether the computer's decisions are 'acceptable'. If the computer is being used to make the decisions because human judgement and intuitive reasoning are not adequate in this context, then which of the decisions is to be accepted ? The human monitor has been given an impossible task.</p>
+        <h3 id="section-1-2" data-section="1.2" tabindex="-1">1.2. Operator attitudes.<a class="permalink" href="#section-1-2" aria-label="Link to 1.2. Operator attitudes.">#</a></h3>
+        <p>I know of one automated plant where the management had to be present during the night shift, or the operators switched the process to 'manual'. This raises general issues about the importance of skill to the individual. One result of skill is that the operator knows he can take-over adequately if required. Otherwise the job is one of the worst types, it is very boring but very responsible, yet there is no opportunity to aquire or maintain the qualities required to handle the responsibility. The level of skill that a worker has is also a major aspect of his status, both within and outside the working community. If the job is 'deskilled' by being reduced to monitoring, this is difficult for the individuals involved to come to terms with. It also leads to the ironies of incongruous pay differentials, when the deskilled workers insist on a high pay level as the remaining symbol of a status which is no longer justified by the job content.</p>
+        <p>Ekkers and colleagues (1979) have published a preliminary study of the correlations between control system characteristics and the operators' subjective health and feeling of achievement. To greatly simplify: high coherence of process information, high process complexity and high process controllability (whether manual or by adequate automatics) were all associated with low levels of stress and workload and good health, and the inverse, while fast process dynamics and a high frequency of actions which cannot be made directly on the interface were associated with high stress and workload and poor health. High process controllability, good interface ergonomics and a rich pattern of activities were all associated with high feeling of achievement. Many studies show that high levels of stress lead to errors, whitc poor health and low job satisfaction lead to the high indirect costs of absenteeism, etc. (e.g. Mobley and colleagues, 1979).</p>
+        <h2 id="section-2" data-section="2" tabindex="-1">2. Approaches to solutions<a class="permalink" href="#section-2" aria-label="Link to 2. Approaches to solutions">#</a></h2>
+        <p>One might state these problems as a paradox, that by automating the process the human operator is given a task which is only possible for someone who is in on-line control. This section will discuss some possible solutions to problems of maintaining the efficiency and skills of the operator if he is expected to monitor and take over control; the next section will introduce recent proposals for keeping the human operator on-line with computer support.</p>
+        <p>Solving these problems involves very multi-dimensional decision making: suggestions for discussion will be made here. The recommendations in any particular case will depend on such factors as process size and complexity, the rate of process change, the speed and frequency of process or automatic control failure, the variability of the product and the environment, the simplicity and cost of shut down, and the qualities of the operator.</p>
+        <h3 id="section-2-1" data-section="2.1" tabindex="-1">2.1. Monitoring.<a class="permalink" href="#section-2-1" aria-label="Link to 2.1. Monitoring.">#</a></h3>
+        <p>In any situation where a low probability event must be noticed quickly then the operator must be given artificial assistance, if necessary even alarms on alarms. In a process with a large number of loops there is no way in which the human operator can get quickly to the correct part of the plant without alarms, preferably also some form of alarm analysis. Unfortunately a proliferation of flashing red lights will confuse rather than help. There are major problems and ironies in the design of large alarm systems for the human operator (Rasmussen and Rouse, 1981).</p>
+        <p>Displays can help the operator to monitor automatic control performance, by showing the target values. This is simple for single tolerance bands, but becomes more complex if tolerances change throughout batch processing. One possible solution is to show the currently appropriate tolerances on a VDU by software generation. This does not actually get round the problems, but only raises the same ones in a different form. The operator will not watch the VDU if there is a very low probability of the computer control failing. If the computer can generate the required values then it should also be able to do the monitoring and alarms. And how does the operator monitor that the computer is working correctly, or take over if it obviously is not? Major problems may be raised for an operator who is highly practised at using computer generated displays if these are no longer available in an emergency. One ironic but sensible suggestion is that direct wired displays should be used for the main process information, and software displays for quantitative detail (Jervis and Pope, 1977).</p>
+        <p>'Catastrophic' breaks to failure are relatively easy to identify. Unfortunately automatic control can 'camouflage' system failure by controlling against the variable changes, so that trends do not become apparent until they are beyond control. This implies that the automatics should also monitor unusual variable movement. 'Graceful degradation' of performance is quoted in 'Fitts List's of <span class="page-marker" role="doc-pagebreak" aria-label="Original page 777" title="Original page 777" id="page-777">[777]</span> man-computer qualities as an advantage of man over machine. This is not an aspect of human performance to be aimed for in computers, as it can raise problems with monitoring for failure (e.g. Wiener and Curry, 1980); automatic systems should fail obviously.</p>
+        <p>If the human operator must monitor the details of computer decision making then, ironically, it is necessary for the computer to make these decisions using methods and criteria, and at a rate, which the operator can follow, even when this may not be the most efficient method technically. If this is not done then when the operator does not believe or agree with the computer he will be unable to trace back through the system's decision sequence to see how far he does agree.</p>
+        <p>One method of overcoming vigilance problems which is frequently suggested is to increase the signal rate artificially. It would be a mistake, however, to increase artificially the rate of computer failure as the operator will then not trust the system. Ephrath (1980) has reported a study in which system performance was worse with computer aiding, because the operator made the decisions anyway, and checking the computer added to his workload.</p>
+        <h3 id="section-2-2" data-section="2.2" tabindex="-1">2.2. Working storage.<a class="permalink" href="#section-2-2" aria-label="Link to 2.2. Working storage.">#</a></h3>
+        <p>If the human operator is not involved in on-line control he will not have detailed knowledge of the current state of the system. One can ask what limitations this places on the possibility for effective manual take-over, whether for stabilization or shut-down of the process, or for fault diagnosis.</p>
+        <p>The straightforward solution when shut-down is simple and low-cost is to shut down automatically. The problems arise with processes which, because of complexity, cost or other factors (e.g. an aircraft in the air) must be stabilized rather than shut-down. Should this be done manually or automatically? Manual shut-down is usable if the process dynamics can be left for several minutes while the operator works out what is happening. For very fast failures, within a few seconds (e.g. pressurized water nuclear reactor rather than an aircraft), when there is no warning from prior changes so that on-line working storage would also be useless, then reliable automatic response is necessary, whatever the investment needed, and if this is not possible then the process should not be built if the costs of failure are unacceptable.</p>
+        <p>With less fast failures it may be possible to 'buy time' with overlearned manual responses. This requires frequent practice on a high fidelity simulator, and a sufficient understanding of system failures to be sure that all categories of failure are covered. If response to failure requires a larger number of separate actions than can be made in the time available then some must be made automatically and the remainder by a highly practised operator.</p>
+        <h3 id="section-2-3" data-section="2.3" tabindex="-1">2.3. Long-term knowledge.<a class="permalink" href="#section-2-3" aria-label="Link to 2.3. Long-term knowledge.">#</a></h3>
+        <p>Points in the previous section make it clear that it can be important to maintain manual skills. One possibility is to allow the operator to use hands-on control for a short period in each shift. If this suggestion is laughable then simulator practice must be provided. A simulator adequate to teach the basic behaviour of the process can be very primitive. Accurate fast reactions can only be learned on a high fidelity simulator, so if such reactions are necessary then this is a necessary cost.</p>
+        <p>Similar points can be made about the cognitive skills of scheduling and diagnosis. Simple pictorial representations are adequate for training some types of fault detection (Duncan and Shepherd, 1975), but only if faults can be identified from the steady-state appearance of the control panel, and waiting for the steady-state is acceptable. If fault detection involves identifying changes over time then dynamic simulators are needed for training (Marshall and Shepherd, 1981). Simple recognition training is also not sufficient to develop skills for dealing with unknown faults or for choosing corrective actions (Duncan, 1981).</p>
+        <p>There are problems with the use of any simulator to train for extreme situations. Unknown faults cannot be simulated, and system behaviour may not be known for faults which can be predicted but have not been experienced. This means that training must be concerned with general strategies rather than specific responses, for example simulations can be used to give experience with low probability events, which may be known to the trainer but not to the trainee. No one can be taught about unknown properties of the system, but they can be taught to practise solving problems within the known information. It is inadequate to expect the operator to react to unfamiliar events solely by consulting operating procedures. These cannot cover all the possibilities, so the operator is expected to monitor them and fill in the gaps. However, it is ironic to train operators in following instructions and then put them in the system to provide intelligence.</p>
+        <p>Of course, if there are frequent alarms throughout the day then the operator will have a large amount of experience of controlling and thinking about the process as part of his normal work. Perhaps the final irony is that it is the most successful automated systems, with rare need for manual intervention, which may need the greatest investment in human operator training.</p>
+        <h2 id="section-3" data-section="3" tabindex="-1">3. Human–computer collaboration<a class="permalink" href="#section-3" aria-label="Link to 3. Human–computer collaboration">#</a></h2>
+        <p>By taking away the easy parts of his task, automation can make the difficult parts of the human operator's task more difficult. Several writers (Wiener and Curry, 1980; Rouse, 1981) point out that the 'Fitts list' approach to automation, assigning to man and machine the tasks they are best at, is no longer sufficient. It does not consider the integration of man and computer, nor how to maintain the effectiveness of the human operator by supporting his skills and motivation. There will always be a substantial human involvement with automated systems, because criteria other than efficiency are involved, e.g. when the cost of automating some modes of operation is not justified by the value of the product, or because the public will not accept high-risk systems with no human component. This suggests that methods of human-computer collaboration need to be more fully developed. Dellner (1981) lists the possible levels of human intervention in automated decision making. This paper will discuss the possibilities for computer intervention in human decision making. These include instructing or advising the operator, mitigating his errors, providing sophisticated displays, and assisting him when task loads are high. Rouse (1981) calls these 'covert' human-computer interaction.</p>
+        <h3 id="section-3-1" data-section="3.1" tabindex="-1">3.1. Instructions and advice.<a class="permalink" href="#section-3-1" aria-label="Link to 3.1. Instructions and advice.">#</a></h3>
+        <p>Using the computer to give instructions is inappropriate if the operator is simply acting as a transducer, as the computer could equally well activate a more reliable one. Thompson (1981) lists four types of advice, about: underlying causes, relative importance, alternative actions available, and how to implement actions. When following advice the operator's reactions will be slower, and less integrated than if he can generate the sequence of activity himself; and he is getting no practice in being 'intelligent'. There are also problems with the efficient display of procedural information.</p>
+        <h3 id="section-3-2" data-section="3.2" tabindex="-1">3.2. Mitigating human error.<a class="permalink" href="#section-3-2" aria-label="Link to 3.2. Mitigating human error.">#</a></h3>
+        <p>Machine possibilities for counteracting human error range from simple hardware interlocks to complex on-line computation. Except where specific sequences of operations must be followed it is more appropriate to place such 'checks' on the effects of actions, as this does not make assumptions about the strategy used to reach this effect. Under manual control human operators often obtain enough feedback about the results of their actions within a few seconds to correct their own errors (Ruffell-Smith, 1979), but Wiener and Curry (1980) give examples of humans making the same types of errors in setting up and monitoring automatic equipment, when they do not get adequate feedback. This should perhaps be designed in. Kreifeldt and McCarthy (1981) give advice about displays to help operators who have been interrupted in mid-sequence. Rouse (1981) suggests computer monitoring of human eye movements to check that instrument scanning is appropriate, for example to prevent tunnel vision.</p>
+        <h3 id="section-3-3" data-section="3.3" tabindex="-1">3.3. Software generated displays.<a class="permalink" href="#section-3-3" aria-label="Link to 3.3. Software generated displays.">#</a></h3>
+        <p>The increasing availability of soft displays on VDUs raises fascinating possibilities for designing displays compatible with the specific knowledge and cognitive processes being used in a task. This has led to such rich veins of creative speculation that it seems rather mean to point out that there are difficulties in practice.</p>
+        <p>One possibility is to display only data relevant to a particular mode of operation, such as start-up, routine operations, or maintenance. Care is needed however, as it is possible for an interface which is ideal for normal conditions to camouflage the development of abnormal ones (Edwards, 1981).</p>
+        <p><span class="page-marker" role="doc-pagebreak" aria-label="Original page 778" title="Original page 778" id="page-778">[778]</span> Goodstein (1981) has discussed process displays which are compatible with different types of operator skill, using a classification of three levels of behaviour suggested by Rasmussen (1979), i.e. skill based, rule based and knowledge based. The use of different types of skill is partly a function of the operator's experience though the types probably do not fall on a simple continuum. Chafin (1981) has discussed how interface design recommendations depend on whether the operator is naive/novice/competent/expert. However, he was concerned with human access to computer data bases when not under time pressure. Man–machine interaction under time pressure raises special problems. The change between knowledge-based thinking and 'reflex' reaction is not solely a function of practice, but also depends on the uncertainty of the environment, so that the same task elements may be done using different types of skill at different times. It could therefore confuse rather than help the operator to give him a display which is solely a function of his overall skill level. Non-time-stressed operators, if they find they have the wrong type of display, might themselves request a different level of information. This would add to the work load of someone making decisions which are paced by a dynamic system. Rouse (1981) has therefore suggested that the computer might identify which type of skill the operator is using, and change the displays (he does not say how this might be done). We do not know how confused operators would be by display changes which were not under their own control. Ephraph and Young (1981) have commented that it takes time for an operator to shift between activity modes, e.g. from monitoring to controlling, even when these are under his control, and one assumes that the same problems would arise with changes in display mode. Certainly a great deal of care would be needed to make sure that the different displays were compatible. Rasmussen and Lind's recent paper (1981) was about the different levels of abstraction at which the operator might be thinking about the process, which would define the knowledge base to be displayed. Again, although operators evidently do think at different levels of complexity and abstraction at different times, it is not clear that they would be able to use, or choose, many different displays under time stress.</p>
+        <p>Some points were made above about the problems of operators who have learned to work with computer generated displays, when these displays are no longer available in abnormal conditions. Recent research on human memory (Craik, 1979) suggests that the more processing for meaning that some data has received the more effectively it is remembered. This makes one wonder how much the operator will learn about the structure of the process if information about it is presented so successfully that he does not have to think about it to take it in. It certainly would be ironic if we find that the most compatible display is not the best display to give to the operator after all! (As usual with display choice decisions this would depend on the task to be done. A highly compatible display always supports rapid reactions. These points speculate whether they also support aquisition of the knowledge and thinking skills needed in abnormal conditions.)</p>
+        <p>A few practical points can be suggested. There should be at least one source of information permanently available for each type of information which cannot be mapped simply onto others, e.g. about layout of plant in space as opposed to its functional topology. Operators should not have to page between displays to obtain information about abnormal states in parts of the process other than the one they are currently thinking about, nor between displays giving information needed within one decision process. Research on sophisticated displays should concentrate on the problems of ensuring compatibility between them, rather than finding which independent display is best for one particular function without considering its relation to information for other functions. To end on a more optimistic note, software displays offer some interesting possibilities for enriching the operator's task by allowing him to design his own interface.</p>
+        <h3 id="section-3-4" data-section="3.4" tabindex="-1">3.4. Relieving human work-load.<a class="permalink" href="#section-3-4" aria-label="Link to 3.4. Relieving human work-load.">#</a></h3>
+        <p>A computer can be used to reduce human work-load either by simplifying the operator's decisions, as above, or by taking over some of the decision making. The studies which have been done on this show that it is a complex issue. Ephrath and Young (1981) found that overall control performance was better with manual control of a single loop, but was also better with an autopilot in the complex environment of a cockpit simulator. This suggests that aiding is best used at higher work loads. However, the effect of the type of aiding depends on the type of work-load. Johannsen and Rouse (1981) found that pilots reported less depth of planning under autopilot in abnormal environmental conditions, presumably because the autopilot was dealing with the conditions, but more planning under emergency aircraft conditions, where they suggest that the autopilot frees the pilot from on-line control so he can think about other things. Chu and Rouse (1979) studied a situation with both computer aiding and autopilot. They arranged for the computer to take over decision making when the operator had a queue of one other task item to be dealt with and he was controlling manually, or after a queue of three items if the autopilot was controlling. The study by Enstrom and Rouse (1977) makes it clear why Rouse (1981) comments that more sophisticated on-line methods of adapting computer aiding to human work-load will only be possible if the work-load computations can be done in real time. (It would be rash to claim it as an irony that the aim of aiding human limited capacity has pushed computing to the limit of its capacity, as technology has a way of catching up with such remarks.) Enstrom and Rouse also make the important point that the human being must know which tasks the computer is dealing with and how. Otherwise the same problems arise as in human teams in which there is no clear allocation of responsibility. Sinaiko (1972) makes a comment which emphasizes the importance of the human operator's perception of the computer's abilities: "when loads were light, the man appeared willing to let the computer carry most of the assignment responsibility; when loads were heavy, the men much more often stepped in [and] over-rode the computer". Evidently, quite apart from technical considerations, the design of computer aiding is a multi-dimensional problem.</p>
+        <h2 id="section-4" data-section="4" tabindex="-1">4. Conclusion<a class="permalink" href="#section-4" aria-label="Link to 4. Conclusion">#</a></h2>
+        <p>The ingenious suggestions reviewed in the last section show that humans working without time-pressure can be impressive problem solvers. The difficulty remains that they are less effective when under time pressure. I hope this paper has made clear both the irony that one is not by automating necessarily removing the difficulties, and also the possibility that resolving them will require even greater technological ingenuity than does classic automation.</p>
+        <h2 id="references" data-section="references" tabindex="-1">References<a class="permalink" href="#references" aria-label="Link to References">#</a></h2>
+        <ul class="references-list">
+          <li>Bainbridge, L. (1975). The representation of working storage and its use in the organisation of behaviour. In W. T. Singleton and P. Spurgeon (Eds.),<em> Measurement of Human Resources.</em> Taylor and Francis, London, pp. 165–183.</li>
+          <li>Bainbridge, L. (1981). Mathematical equations or processing routines? In J. Rasmussen and W. B. Rouse (Eds.),<em> op. cit.,</em> pp. 259-286.</li>
+          <li>Bibby, K. S., F. Margulies, J. E. Rijnsdorp and R. M. J. Withers (1975). Man's role in control systems.<em> Proc. 6th IFAC</em> <em>Congress,</em> Boston.</li>
+          <li>Chafin, R. L. (1981). A model for the control mode man-computer interface.<em> Proc. 17th Ann. Conf. on Manual</em> <em>Control,</em> UCLA. JPL Publication 81-95, pp. 669–682.</li>
+          <li>Chu, Y. and W. B. Rouse (1979). Adaptive allocation of decision making responsibility between human and computer in multi-task situations.<em> IEEE Trans. Syst., Man &amp; Cybern.,</em> SMC-9, 769.</li>
+          <li>Craik, F. M. (1979). Human memory.<em> Ann. Rev. Psychol.,</em> 30, 63.</li>
+          <li>Dellner, W. J. (1981). The user's role in automated fault detection and system recovery. In J. Rasmussen and W. B. Rouse (Eds.), <em>op. cit.,</em> pp. 487–499.</li>
+          <li>Duncan, K. D. (1981). Training for fault diagnosis in industrial process plant. In J. Rasmussen and W. B. Rouse (Eds.), op. cit., pp. 553-573.</li>
+          <li>Duncan, K. D. and A. Shepherd (1975). A simulator and training technique for diagnosing plant failures from control panels. <em>Ergonomics,</em> 18, 627.</li>
+          <li>Edwards, E. (1981). Current research needs in manual control. <em>Proc. 1st European Ann. Conf. on Human Decision Making and</em> <em>Manual Control,</em> Delft University, pp. 228-232.</li>
+          <li>Edwards, E. and F. P. Lees (Eds.) (1974).<em> The Human Operator in</em> <em>Process Control.</em> Taylor and Francis, London.</li>
+          <li><span class="page-marker" role="doc-pagebreak" aria-label="Original page 779" title="Original page 779" id="page-779">[779]</span> Ekkers, C. L., C. K. Pasmooij, A. A. F. Brouwers and A. J. Janusch (1979). Human control tasks: A comparative study in different man-machine systems. In J. E. Rijnsdorp (Ed.),<em> Case</em> <em>Studies in Automation Related to Humanization of Work.</em> Pergamon Press, Oxford, pp. 23-29.</li>
+          <li>Enstrom, K. O. and W. B. Rouse (1977). Real-time determination of how a human has allocated his attention between control and monitoring tasks.<em> IEEE Trans. Syst., Man &amp; Cybern.,</em> SMC-7, 153.</li>
+          <li>Ephrath, A. R. (1980). Verbal presentation.<em> NATO Symposium on</em> <em>Human Detection and Diagnosis of System Failures,</em> Roskilde, Denmark.</li>
+          <li>Ephrath, A. R. and L. R. Young (1981). Monitoring vs. man-in-the-loop detection of aircraft control failures. In J. Rasmussen and W. B. Rouse (Eds.),<em> op. cit.,</em> pp. 143-154.</li>
+          <li>Goodstein, L. P. (1981). Discriminative display support for process operators. In J. Rasmussen and W. B. Rouse (Eds.),<em> op.</em> <em>cit.,</em> pp. 433-449.</li>
+          <li>Jervis, M. W. and R. H. Pope (1977). Trends in operator-process communication development. Central Electricity Generating Board, E/REP/054/77.</li>
+          <li>Johannsen, G. and W. B. Rouse (1981). Problem solving behaviour of pilots in abnormal and emergency situations. <em>Proc. 1st European Ann. Conf. on Human Decision Making and</em> <em>Manual Control,</em> Delft University, pp. 142-150.</li>
+          <li>Kreifeldt, J. G. and M. E. McCarthy (1981). Interruption as a test of the user-computer interface.<em> Proc. 17th Ann. Conf. on</em> <em>Manual Control,</em> UCLA. JPL Publication 81-95, pp. 655-667.</li>
+          <li>Mackworth, N. H. (1950). Researches on the measurement of human performance. Reprinted in H. W. Sinaiko (Ed.), <em>Selected Papers on Human Factors in the Design and Use of</em> <em>Control Systems</em> (1961). Dover Publications, New York, pp. 174-331.</li>
+          <li>Marshall, E. C. and A. Shepherd (1981). A fault-finding training programme for continuous plant operators. In J. Rasmussen and W. B. Rouse (Eds.),<em> op. cit.,</em> pp. 575-588.</li>
+          <li>Mobley, W. H., R. W. Griffeth, H. H. Hand and B. M. Meglino (1979). Review and conceptual analysis of the employee turnover process.<em> Psychol. Bull., 86,</em> 493.</li>
+          <li>Rasmussen, J. (1979). On the structure of knowledge—a morphology of mental models in a man-machine system context. Riso National Laboratory, Denmark, RISO-M-2192.</li>
+          <li>Rasmussen, J. and M. Lind (1981). Coping with complexity.<em> Proc.</em> <em>1st European Ann. Conf. on Human Decision Making and</em> <em>Manual Control,</em> Delft University, pp. 70-91.</li>
+          <li>Rasmussen, J. and W. B. Rouse (Eds.) (1981).<em> Human Detection</em> <em>and Diagnosis of System Failures.</em> Plenum Press, New York.</li>
+          <li>Rouse, W. B. (1981). Human-computer interaction in the control of dynamic systems.<em> Computing Surveys,</em> 13, 71.</li>
+          <li>Ruffell-Smith, P. (1979). A simulator study of the interaction of pilot workload with errors, vigilance, and decisions, NASA TM-78482.</li>
+          <li>Sinaiko, H. W. (1972). Human intervention and full automation in control systems.<em> Appl. Ergonomics, 3, 3.</em></li>
+          <li>Thompson, D. A. (1981). Commercial air crew detection of system failures: state of the art and future trends. In J. Rasmussen and W. B. Rouse (Eds.),<em> op. cit.,</em> pp. 37-48.</li>
+          <li>Wiener, E. L. and R. E. Curry (1980). Flight-deck automation: promises and problems.<em> Ergonomics, 23,</em> 995.</li>
+        </ul>
+        <h2 id="notes" data-section="notes" tabindex="-1">Notes<a class="permalink" href="#notes" aria-label="Link to Notes">#</a></h2>
+        <ul class="notes-list">
+          <li id="note-1">* Received 16 December 1982; revised 23 May 1983. The original version of this paper was presented at the IFAC/IFIP/IFORS/IEA Conference on Analysis, Design, and Evaluation of Man-Machine Systems which was held in Baden-Baden, F.R.G. during September 1982. The published proceedings of this IFAC meeting may be ordered from Pergamon Press Ltd, Headington Hill Hall, Oxford OX3 0BW, U.K. This paper was recommended for publication in revised form by editor A. Sage. <a href="#note-call-1" aria-label="Return to footnote marker">↩</a></li>
+          <li id="note-2">† Department of Psychology, University College London, London WC1E 6BT, U.K. <a href="#note-call-2" aria-label="Return to footnote marker">↩</a></li>
+        </ul>
+        <details class="imprint">
+          <summary>Publication details</summary>
+          <p><em>Automatica,</em> Vol. 19, No. 6. pp. 775–779, 1983<br>Printed in Great Britain.<br>0005–1098/83 $3.00 + 0.00<br>Pergamon Press Ltd.<br>© 1983 International Federation of Automatic Control<br>Brief Paper</p>
+        </details>
+      </article>
+    </main>
+    <aside class="comments-panel" id="comments-panel" aria-labelledby="comments-title" hidden>
+      <div class="comments-tools">
+        <div class="comments-heading">
+          <h2 id="comments-title">Comments</h2>
+          <button class="comment-button comment-close" id="comments-close" type="button" aria-label="Hide comments" title="Hide comments">×</button>
+        </div>
+        <div class="comment-actions">
+          <button class="comment-button" id="comments-import" type="button">Import JSON</button>
+          <button class="comment-button" id="comments-export" type="button">Export JSON</button>
+          <input id="comments-file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="comments-empty" id="comments-empty">Select a passage to add a comment.</p>
+        <p class="comments-feedback status" id="comments-feedback" role="status" aria-atomic="true"></p>
+      </div>
+      <div id="comments-list"></div>
+    </aside>
+  </div>
+  <button class="comment-button comment-primary comment-add" id="comment-add" type="button" aria-keyshortcuts="Control+Alt+M Meta+Alt+M" hidden>Add comment</button>
+  <template id="comment-card-template">
+    <div class="comment-card">
+      <button class="comment-quote" type="button" title="Go to highlighted text"></button>
+      <p class="comment-body"></p>
+      <p class="comment-dates">Created <time></time><br>Last edited <time></time></p>
+      <div class="comment-actions comment-edit-actions">
+        <button class="comment-button" type="button" data-action="edit">Edit</button>
+        <button class="comment-button" type="button" data-action="delete">Delete</button>
+      </div>
+    </div>
+  </template>
+  <template id="comment-editor-template">
+    <form class="comment-editor">
+      <label for="comment-text">Comment</label>
+      <textarea id="comment-text" rows="3" required></textarea>
+      <div class="comment-actions">
+        <button class="comment-button comment-primary" type="submit">Save</button>
+        <button class="comment-button" type="button" data-action="cancel">Cancel</button>
+      </div>
+    </form>
+  </template>
+  <footer class="site-footer">
+    <a href="https://ckrybus.com/static/papers/Bainbridge_1983_Automatica.pdf">Original PDF</a>
+    <a href="https://www.complexcognition.co.uk/2021/06/ironies-of-automation.html">Author’s page</a>
+    <a href="https://doi.org/10.1016/0005-1098(83)90046-8">Publication record</a>
+    <a class="to-top" href="#top">Back to top ↑</a>
+  </footer>
+  <script>
+(() => {
+  const root = document.documentElement;
+  const themeButton = document.querySelector('#theme');
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const themeKey = 'ironies-of-automation-theme';
+  const themeOptions = ['system', 'light', 'dark'];
+  let theme = 'system';
+  try {
+    theme = localStorage.getItem(themeKey) || 'system';
+  } catch {}
+  if (!themeOptions.includes(theme)) theme = 'system';
+
+  function applyTheme() {
+    root.dataset.theme = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme;
+    const label = theme[0].toUpperCase() + theme.slice(1);
+    themeButton.querySelector('.mode-chip').textContent = label;
+    const next = themeOptions[(themeOptions.indexOf(theme) + 1) % themeOptions.length];
+    themeButton.setAttribute('aria-label', 'Theme: ' + label + '. Switch to ' + next + ' mode');
+    themeButton.title = 'Theme: ' + label + ' · Click to switch to ' + next;
+  }
+  themeButton.addEventListener('click', () => {
+    theme = themeOptions[(themeOptions.indexOf(theme) + 1) % themeOptions.length];
+    try { localStorage.setItem(themeKey, theme); } catch {}
+    applyTheme();
+  });
+  media.addEventListener('change', applyTheme);
+  applyTheme();
+
+  const outline = document.querySelector('#contents');
+  const fixedOutline = root.dataset.design !== 'focus';
+  const desktop = matchMedia('(min-width: 50rem)');
+  function setOutline() {
+    if (fixedOutline) outline.open = desktop.matches;
+  }
+  setOutline();
+  desktop.addEventListener('change', setOutline);
+  document.querySelector('#contents-link').addEventListener('click', () => {
+    outline.open = true;
+    outline.querySelector('summary').focus({ preventScroll: true });
+  });
+  const outlineLinks = [...outline.querySelectorAll('a[href^="#"]')];
+  let pendingFrame = false;
+  function paintPosition() {
+    pendingFrame = false;
+    const extent = document.documentElement.scrollHeight - window.innerHeight;
+    root.style.setProperty('--progress', extent > 0 ? Math.min(1, Math.max(0, window.scrollY / extent)) : 0);
+    let active;
+    for (const link of outlineLinks) {
+      if (link.closest('[hidden]')) continue;
+      const heading = document.getElementById(link.hash.slice(1));
+      if (heading && heading.getBoundingClientRect().top <= 130) active = link;
+    }
+    for (const link of outlineLinks) {
+      if (link === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  function queuePosition() {
+    if (!pendingFrame) {
+      pendingFrame = true;
+      requestAnimationFrame(paintPosition);
+    }
+  }
+  window.addEventListener('scroll', queuePosition, { passive: true });
+  window.addEventListener('resize', queuePosition, { passive: true });
+  window.addEventListener('hashchange', queuePosition);
+  document.addEventListener('edition-loaded', queuePosition);
+  paintPosition();
+})();
+
+  </script>
+  <script>
+(() => {
+  const root = document.documentElement;
+  const toolbar = document.querySelector('.toolbar');
+  const panel = document.querySelector('#comments-panel');
+  const tools = panel.querySelector('.comments-tools');
+  const list = document.querySelector('#comments-list');
+  const toggleButton = document.querySelector('#comments-toggle');
+  const closeButton = document.querySelector('#comments-close');
+  const addButton = document.querySelector('#comment-add');
+  const importButton = document.querySelector('#comments-import');
+  const exportButton = document.querySelector('#comments-export');
+  const fileInput = document.querySelector('#comments-file');
+  const empty = document.querySelector('#comments-empty');
+  const feedback = document.querySelector('#comments-feedback');
+  const cardTemplate = document.querySelector('#comment-card-template');
+  const editorTemplate = document.querySelector('#comment-editor-template');
+  const wide = matchMedia('(min-width: 58rem)');
+  const documentId = '10.1016/0005-1098(83)90046-8';
+  const format = 'ironies-of-automation-comments';
+  const storageKey = format + ':' + documentId;
+  const scopes = {
+    heading: document.querySelector('.hero-inner'),
+    article: document.querySelector('#paper-content')
+  };
+  const scopeText = Object.fromEntries(
+    Object.entries(scopes).map(([name, element]) => [name, element.textContent])
+  );
+  const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const cards = new Map();
+  const firstMarks = new Map();
+  const marks = new Map();
+  let comments = [];
+  let editor = null;
+  let activeId = null;
+  let pendingAnchor = null;
+  let panelOpen = false;
+  let visibilityChosen = false;
+  let unsaved = false;
+  let dragging = false;
+  let frame = 0;
+  let layoutNeeded = false;
+
+  function envelope(items) {
+    return { format, version: 1, documentId, comments: items };
+  }
+
+  function validTimestamp(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return false;
+    const time = new Date(value);
+    return Number.isFinite(time.getTime()) && time.toISOString() === value;
+  }
+
+  function parseComments(json) {
+    const data = JSON.parse(json);
+    if (data?.format !== format || data.version !== 1 || data.documentId !== documentId || !Array.isArray(data.comments)) {
+      throw new Error('Choose a version 1 comments file for this article.');
+    }
+    const ids = new Set();
+    return data.comments.map((item, index) => {
+      const { id, body, createdAt, updatedAt, anchor } = item ?? {};
+      if (typeof id !== 'string' || !id.trim() || ids.has(id) || typeof body !== 'string' || !body.trim()
+          || !validTimestamp(createdAt) || !validTimestamp(updatedAt) || updatedAt < createdAt) {
+        throw new Error('Comment ' + (index + 1) + ' has an invalid ID, body, or timestamp.');
+      }
+      const { scope, start, end, quote } = anchor ?? {};
+      if (typeof scope !== 'string' || !Object.hasOwn(scopeText, scope) || !Number.isSafeInteger(start) || !Number.isSafeInteger(end)
+          || start < 0 || end <= start || end > scopeText[scope].length || typeof quote !== 'string'
+          || !quote.trim() || scopeText[scope].slice(start, end) !== quote) {
+        throw new Error('The highlighted passage for comment ' + (index + 1) + ' does not match this page.');
+      }
+      ids.add(id);
+      return { id, body, createdAt, updatedAt, anchor: { scope, start, end, quote } };
+    });
+  }
+
+  function readStored() {
+    const saved = localStorage.getItem(storageKey);
+    return saved === null ? [] : parseComments(saved);
+  }
+
+  function latestComments() {
+    if (unsaved) return comments;
+    try {
+      return readStored();
+    } catch {
+      return comments;
+    }
+  }
+
+  function commit(items, message) {
+    comments = items;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(envelope(items)));
+      unsaved = false;
+    } catch {
+      unsaved = true;
+    }
+    feedback.textContent = unsaved
+      ? message + ' Browser storage could not save the changes. Export JSON to keep them.'
+      : message;
+    render();
+  }
+
+  function setPanel(open) {
+    panelOpen = open;
+    panel.hidden = !open;
+    root.toggleAttribute('data-comments-visible', open);
+    toggleButton.setAttribute('aria-expanded', String(open));
+    toggleButton.title = open ? 'Hide comments' : 'Show comments';
+    scheduleLayout();
+  }
+
+  function chooseVisibility(open) {
+    visibilityChosen = true;
+    setPanel(open);
+  }
+
+  function readSelection() {
+    const selection = getSelection();
+    if (!selection || selection.rangeCount !== 1 || selection.isCollapsed) return null;
+    const range = selection.getRangeAt(0);
+    for (const [scope, element] of Object.entries(scopes)) {
+      if (!element.contains(range.startContainer) || !element.contains(range.endContainer)) continue;
+      const before = document.createRange();
+      before.selectNodeContents(element);
+      before.setEnd(range.startContainer, range.startOffset);
+      const rawStart = before.toString().length;
+      const text = range.toString();
+      const quote = text.trim();
+      if (!quote) return null;
+      const start = rawStart + text.length - text.trimStart().length;
+      const end = start + quote.length;
+      const backward = range.startContainer === selection.focusNode && range.startOffset === selection.focusOffset;
+      return { anchor: { scope, start, end, quote }, rects: [...range.getClientRects()], backward };
+    }
+    return null;
+  }
+
+  function positionAddButton() {
+    const selected = dragging ? null : readSelection();
+    if (!selected) {
+      if (document.activeElement !== addButton) {
+        pendingAnchor = null;
+        addButton.hidden = true;
+      }
+      return;
+    }
+    const topLimit = toolbar.getBoundingClientRect().bottom + 6;
+    const bottomLimit = panelOpen && !wide.matches ? panel.getBoundingClientRect().top : window.innerHeight;
+    const rects = selected.rects.filter(rect => rect.width && rect.bottom > topLimit && rect.top < bottomLimit);
+    const rect = selected.backward ? rects[0] : rects.at(-1);
+    if (!rect && document.activeElement === addButton && pendingAnchor) return;
+    pendingAnchor = rect ? selected.anchor : null;
+    addButton.hidden = !pendingAnchor;
+    if (!rect) return;
+    const gap = 7;
+    const left = Math.min(window.innerWidth - addButton.offsetWidth - gap, Math.max(gap, rect.right - addButton.offsetWidth));
+    const above = rect.top - addButton.offsetHeight - gap;
+    const below = rect.bottom + gap;
+    const bottom = bottomLimit - addButton.offsetHeight - gap;
+    const preferBelow = !wide.matches || above < topLimit;
+    const top = preferBelow && below <= bottom ? below : Math.max(topLimit, Math.min(above, bottom));
+    addButton.style.left = left + 'px';
+    addButton.style.top = top + 'px';
+  }
+
+  function paintMarks(items) {
+    const parents = new Set();
+    for (const mark of marks.keys()) {
+      parents.add(mark.parentNode);
+      mark.replaceWith(mark.firstChild);
+    }
+    for (const parent of parents) parent.normalize();
+    marks.clear();
+    firstMarks.clear();
+
+    // Sweep the anchor boundaries once per scope so overlapping comments share mark elements.
+    for (const [scope, element] of Object.entries(scopes)) {
+      const boundaries = [];
+      for (const { id, anchor } of items) {
+        if (anchor.scope !== scope) continue;
+        boundaries.push({ position: anchor.start, id, start: true }, { position: anchor.end, id, start: false });
+      }
+      if (!boundaries.length) continue;
+      boundaries.sort((a, b) => a.position - b.position);
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      const active = new Set();
+      let boundary = 0;
+      let offset = 0;
+      for (const node of nodes) {
+        const nodeStart = offset;
+        offset += node.length;
+        if (!node.data.trim()) continue;
+        const fragment = document.createDocumentFragment();
+        let cursor = nodeStart;
+        while (cursor < offset) {
+          while (boundary < boundaries.length && boundaries[boundary].position <= cursor) {
+            const point = boundaries[boundary++];
+            if (point.start) active.add(point.id);
+            else active.delete(point.id);
+          }
+          const end = Math.min(offset, boundaries[boundary]?.position ?? offset);
+          const part = node.data.slice(cursor - nodeStart, end - nodeStart);
+          if (active.size) {
+            const mark = document.createElement('mark');
+            mark.className = 'comment-mark';
+            mark.textContent = part;
+            marks.set(mark, [...active]);
+            for (const id of active) {
+              if (!firstMarks.has(id)) firstMarks.set(id, mark);
+            }
+            fragment.append(mark);
+          } else {
+            fragment.append(part);
+          }
+          cursor = end;
+        }
+        if (fragment.childElementCount) node.replaceWith(fragment);
+      }
+    }
+  }
+
+  function activate(id) {
+    activeId = id;
+    for (const [mark, ids] of marks) mark.classList.toggle('is-active', ids.includes(id));
+    for (const [cardId, card] of cards) card.classList.toggle('is-active', cardId === id);
+  }
+
+  function layoutCards() {
+    if (!panelOpen) return;
+    const controlsHeight = tools.offsetHeight;
+    panel.style.setProperty('--comment-toolbar-bottom', toolbar.getBoundingClientRect().height + 'px');
+    panel.style.setProperty('--comment-tools-height', controlsHeight + 'px');
+    panel.style.scrollPaddingTop = controlsHeight + 10 + 'px';
+    root.style.setProperty('--comment-panel-space', wide.matches ? '0px' : panel.offsetHeight + 'px');
+    if (!wide.matches) return;
+    const positions = [...cards].map(([id, card]) => ({
+      card, height: card.offsetHeight, target: firstMarks.get(id)?.getClientRects()[0]?.top
+    }));
+    let bottom = list.getBoundingClientRect().top;
+    for (const { card, height, target } of positions) {
+      const gap = Math.max(10, (target ?? bottom) - bottom);
+      card.style.setProperty('--comment-gap', gap + 'px');
+      bottom += gap + height;
+    }
+  }
+
+  function scheduleLayout() {
+    layoutNeeded = true;
+    scheduleSelection();
+  }
+
+  function scheduleSelection() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (layoutNeeded) {
+        layoutNeeded = false;
+        layoutCards();
+      }
+      positionAddButton();
+    });
+  }
+
+  function focusCard(id, selector) {
+    const card = cards.get(id);
+    if (!card || !panelOpen) return;
+    layoutCards();
+    if (wide.matches) {
+      card.scrollIntoView({ block: 'nearest' });
+    } else {
+      const gap = card.getBoundingClientRect().top - tools.getBoundingClientRect().bottom;
+      if (gap < 8 || card.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom) {
+        panel.scrollTop += gap - 8;
+      }
+    }
+    card.querySelector(selector)?.focus({ preventScroll: true });
+  }
+
+  function render() {
+    const items = [...comments];
+    if (editor && !items.some(comment => comment.id === editor.item.id)) items.push(editor.item);
+    items.sort((a, b) => (a.anchor.scope !== b.anchor.scope
+      ? Number(a.anchor.scope === 'article') - Number(b.anchor.scope === 'article')
+      : a.anchor.start - b.anchor.start));
+
+    const focus = editor?.form.contains(document.activeElement) ? document.activeElement : null;
+    paintMarks(items);
+    cards.clear();
+    const fragment = document.createDocumentFragment();
+    for (const item of items) {
+      const { id, body, createdAt, updatedAt, anchor } = item;
+      const card = cardTemplate.content.firstElementChild.cloneNode(true);
+      const quote = card.querySelector('.comment-quote');
+      const excerpt = anchor.quote.replace(/\s+/g, ' ');
+      quote.textContent = '“' + (excerpt.length > 130 ? excerpt.slice(0, 129).trimEnd() + '…' : excerpt) + '”';
+      quote.setAttribute('aria-label', 'Go to highlighted text: ' + quote.textContent);
+      quote.disabled = !firstMarks.has(id);
+      quote.addEventListener('click', () => {
+        activate(id);
+        const mark = firstMarks.get(id);
+        mark.tabIndex = -1;
+        mark.focus({ preventScroll: true });
+        mark.scrollIntoView({ block: 'center' });
+      });
+      const editing = editor?.item.id === id;
+      const bodyElement = card.querySelector('.comment-body');
+      const actions = card.querySelector('.comment-edit-actions');
+      bodyElement.hidden = actions.hidden = editing;
+      card.querySelector('.comment-dates').hidden = !createdAt;
+      if (editing) {
+        card.append(editor.form);
+      } else {
+        bodyElement.textContent = body;
+        actions.querySelector('[data-action="edit"]').addEventListener('click', () => openEditor(item));
+        actions.querySelector('[data-action="delete"]').addEventListener('click', () => deleteComment(id));
+      }
+      if (createdAt) {
+        const [created, updated] = card.querySelectorAll('time');
+        for (const [element, value] of [[created, createdAt], [updated, updatedAt]]) {
+          element.dateTime = value;
+          element.textContent = dateFormat.format(new Date(value));
+        }
+      }
+      cards.set(id, card);
+      fragment.append(card);
+    }
+    list.replaceChildren(fragment);
+    focus?.focus({ preventScroll: true });
+    empty.hidden = items.length > 0;
+    activate(activeId);
+    scheduleLayout();
+  }
+
+  function openEditor(item) {
+    chooseVisibility(true);
+    if (editor) {
+      feedback.textContent = 'Save or cancel the open comment first.';
+      focusCard(editor.item.id, 'textarea');
+      return;
+    }
+    const form = editorTemplate.content.firstElementChild.cloneNode(true);
+    const textarea = form.querySelector('textarea');
+    textarea.value = item.body ?? '';
+    editor = { item, form };
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const body = textarea.value.trim();
+      if (!body) {
+        textarea.setCustomValidity('Enter a comment.');
+        textarea.reportValidity();
+        return;
+      }
+      const current = latestComments();
+      const existing = current.find(comment => comment.id === item.id);
+      if (item.createdAt && !existing) {
+        feedback.textContent = 'This comment was deleted in another tab.';
+        return;
+      }
+      editor = null;
+      const now = new Date().toISOString();
+      const saved = existing
+        ? { ...existing, body, updatedAt: body !== existing.body && now > existing.updatedAt ? now : existing.updatedAt }
+        : { ...item, body, createdAt: now, updatedAt: now };
+      const next = existing ? current.map(comment => comment.id === item.id ? saved : comment) : [...current, saved];
+      commit(next, existing ? 'Comment saved.' : 'Comment added.');
+      focusCard(item.id, '[data-action="edit"]');
+    });
+    textarea.addEventListener('input', () => textarea.setCustomValidity(''));
+    const cancel = () => {
+      editor = null;
+      comments = latestComments();
+      feedback.textContent = '';
+      render();
+      if (cards.has(item.id)) focusCard(item.id, '[data-action="edit"]');
+      else toggleButton.focus({ preventScroll: true });
+    };
+    form.querySelector('[data-action="cancel"]').addEventListener('click', cancel);
+    form.addEventListener('keydown', event => {
+      if (event.key === 'Escape') cancel();
+    });
+    feedback.textContent = '';
+    getSelection()?.removeAllRanges();
+    pendingAnchor = null;
+    addButton.hidden = true;
+    activeId = item.id;
+    render();
+    focusCard(item.id, 'textarea');
+  }
+
+  function addComment(anchor) {
+    if (!anchor) return;
+    const id = [...crypto.getRandomValues(new Uint32Array(4))]
+      .map(value => value.toString(16).padStart(8, '0')).join('');
+    openEditor({ id, anchor });
+  }
+
+  function deleteComment(id) {
+    if (!confirm('Delete this comment?')) return;
+    const current = latestComments();
+    if (activeId === id) activeId = null;
+    commit(current.filter(comment => comment.id !== id), 'Comment deleted.');
+    toggleButton.focus({ preventScroll: true });
+  }
+
+  toggleButton.addEventListener('click', () => chooseVisibility(!panelOpen));
+  closeButton.addEventListener('click', () => {
+    chooseVisibility(false);
+    toggleButton.focus({ preventScroll: true });
+  });
+  addButton.addEventListener('mousedown', event => event.preventDefault());
+  addButton.addEventListener('click', () => addComment(pendingAnchor));
+  addButton.addEventListener('focusout', scheduleSelection);
+  document.addEventListener('keydown', event => {
+    if (!(event.metaKey || event.ctrlKey) || !event.altKey || event.code !== 'KeyM') return;
+    const anchor = readSelection()?.anchor;
+    if (!anchor) return;
+    event.preventDefault();
+    addComment(anchor);
+  });
+  for (const scope of Object.values(scopes)) {
+    scope.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse') {
+        dragging = true;
+        scheduleSelection();
+      }
+    });
+    scope.addEventListener('click', event => {
+      if (!panelOpen || !getSelection()?.isCollapsed || event.target.closest('a')) return;
+      const ids = marks.get(event.target.closest('.comment-mark'));
+      if (!ids) return;
+      const id = ids.includes(activeId) ? activeId : ids[0];
+      activate(id);
+      focusCard(id, editor?.item.id === id ? 'textarea' : '.comment-quote');
+    });
+  }
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, () => {
+      dragging = false;
+      scheduleSelection();
+    });
+  }
+  document.addEventListener('selectionchange', scheduleSelection);
+  window.addEventListener('scroll', scheduleSelection, { passive: true });
+  window.addEventListener('resize', scheduleLayout, { passive: true });
+  wide.addEventListener('change', () => {
+    if (!visibilityChosen) setPanel(wide.matches);
+    scheduleLayout();
+  });
+
+  importButton.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async () => {
+    const [file] = fileInput.files;
+    fileInput.value = '';
+    if (!file) return;
+    let incoming;
+    try {
+      incoming = parseComments(await file.text());
+    } catch (error) {
+      feedback.textContent = error instanceof SyntaxError ? 'The file could not be imported as JSON.' : error.message;
+      return;
+    }
+    const merged = new Map(latestComments().map(comment => [comment.id, comment]));
+    let added = 0;
+    let updated = 0;
+    for (const item of incoming) {
+      const existing = merged.get(item.id);
+      if (!existing) {
+        merged.set(item.id, item);
+        added++;
+      } else if (item.updatedAt > existing.updatedAt) {
+        merged.set(item.id, item);
+        updated++;
+      }
+    }
+    commit([...merged.values()], 'Import complete. Added ' + added + ', updated ' + updated + '.');
+  });
+
+  exportButton.addEventListener('click', () => {
+    const file = new Blob([JSON.stringify(envelope(latestComments()), null, 2) + '\n'], { type: 'application/json' });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ironies-of-automation-comments.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage || (event.key !== storageKey && event.key !== null) || unsaved || editor) return;
+    comments = latestComments();
+    render();
+  });
+
+  const observer = new ResizeObserver(scheduleLayout);
+  for (const element of [toolbar, panel, tools, list, ...Object.values(scopes)]) observer.observe(element);
+  try {
+    comments = readStored();
+  } catch {
+    feedback.textContent = 'Saved comments could not be opened in this browser.';
+  }
+  setPanel(wide.matches);
+  toggleButton.hidden = false;
+  render();
+})();
+  </script>
+</body>
+</html>
