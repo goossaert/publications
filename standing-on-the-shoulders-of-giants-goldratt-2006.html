@@ -44,7 +44,8 @@ a:hover { text-decoration-thickness: .14em; }
 .skip:not(:focus) { clip-path: inset(50%); }
 .toolbar { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: var(--chrome); }
 .toolbar-inner { min-height: 3.75rem; width: min(100% - 2rem, 76rem); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
-.wordmark { color: var(--ink); font: 600 1rem/1.25 var(--serif); text-decoration: none; }
+.home-link { display: inline-flex; align-items: center; min-height: 2.75rem; font: 650 .82rem/1.2 var(--sans); }
+.wordmark { margin-right: auto; padding-left: .6rem; border-left: 1px solid var(--line); color: var(--ink); font: 600 1rem/1.25 var(--serif); text-decoration: none; }
 .toolbar-actions { display: flex; align-items: center; gap: .25rem; }
 .toolbar-actions a, .toolbar button { white-space: nowrap; color: var(--ink); text-decoration: none; }
 .toolbar button, .toolbar-actions a, .action {
@@ -118,6 +119,12 @@ input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 
   .outline nav { padding-bottom: .65rem; }
   .outline a { min-height: 2.15rem; }
   .reading { margin-inline: auto; }
+}
+@media (max-width: 38rem) {
+  html { scroll-padding-top: 6.5rem; }
+  .toolbar-inner { flex-wrap: wrap; row-gap: 0; padding-bottom: .4rem; }
+  .wordmark { flex: 1; }
+  .toolbar-actions { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 26rem) {
   body { font-size: 1.075rem; }
@@ -367,7 +374,7 @@ input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 
   }
 }
 @media (max-width: 26rem) {
-  .toolbar-inner { width: calc(100% - 1rem); gap: .35rem; }
+  .toolbar-inner { width: calc(100% - 1rem); column-gap: .35rem; }
   .comment-editor textarea { font-size: 1rem; }
 }
 @media print {
@@ -382,6 +389,7 @@ input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 
   <a class="skip" href="#article">Skip to the article</a>
   <header class="toolbar">
     <div class="toolbar-inner">
+      <a class="home-link" href="./">Home</a>
       <a class="wordmark" href="#top" title="Standing on the shoulders of Giants">Standing on the shoulders of Giants</a>
       <div class="toolbar-actions">
         <a id="contents-link" href="#contents">Contents</a>
@@ -602,8 +610,7 @@ input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 
     </form>
   </template>
   <footer class="site-footer">
-    <a href="Standing-on-the-Shoulders-of-Giants.pdf">Original PDF</a>
-    <a href="https://businesswales.gov.wales/sites/main/files/documents/Standing-on-the-Shoulders-of-Giants.pdf">Source PDF</a>
+    <a href="https://businesswales.gov.wales/sites/main/files/documents/Standing-on-the-Shoulders-of-Giants.pdf">Original PDF</a>
     <a class="to-top" href="#top">Back to top ↑</a>
   </footer>
   <script>
